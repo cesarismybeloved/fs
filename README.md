@@ -196,12 +196,11 @@ Colour is controlled in one place, `src/colors.c`. It is enabled only when:
 
 ## Compatibility
 
-Testado e compilado em hardware real:
+Testado em hardware real:
 
 | Plataforma | Arquitetura | Resultado |
 | --- | --- | --- |
-| Linux | aarch64 (ARM 64 bits) | Compilado e testes passando (36 testes, 161 verificações) |
-| Termux (Android) | Aparelho Android com Termux | `fs` executado com sucesso em `/data` (f2fs) e `/system/bin` (erofs) |
+| Termux (Android), celular | aarch64 (ARM 64 bits) | Compilado e testes passando (36 testes, 161 verificações). `fs` executado com sucesso em `/data` (f2fs) e `/system/bin` (erofs) |
 
 Integração contínua (GitHub Actions) compila e testa em:
 
@@ -218,8 +217,8 @@ real.
 
 | Plataforma | Status |
 | --- | --- |
-| Linux (glibc) | Coberto pela matriz de CI e testado em aarch64 |
-| Termux (Android) | Alvo principal. Testado em aparelho real; a cobertura de testes automatizados no Android ainda é manual |
+| Termux (Android) | Alvo principal. Testado em celular aarch64; a cobertura de testes automatizados no Android ainda é manual |
+| Linux (glibc) | Coberto pela matriz de CI. Ainda sem teste em hardware real |
 | Outros sistemas UNIX-like (BSD, macOS) | Não testado nem suportado. O código depende de interfaces do Linux, como `/proc/self/mountinfo` e `sys/statvfs.h` |
 
 As partes específicas do Linux são protegidas em tempo de compilação: o caminho
