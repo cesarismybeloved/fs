@@ -53,9 +53,6 @@ make install
 (`/data/data/com.termux/files/usr`), so the binary lands in Termux's `bin`
 directory. No root is required.
 
-> **Note:** the Termux path above is the intended procedure. It has not yet been
-> run on a physical Android device. See [Compatibility](#compatibility).
-
 ### Linux
 
 ```sh
