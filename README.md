@@ -201,6 +201,7 @@ Tested on real hardware:
 | Platform | Architecture | Result |
 | --- | --- | --- |
 | Termux (Android), phone | aarch64 (64-bit ARM) | Builds, and all tests pass (36 tests, 161 checks). `fs` runs correctly on `/data` (f2fs) and `/system/bin` (erofs) |
+| Linux, native (Ubuntu) | x86_64 (64-bit) | Builds, and all tests pass (36 tests, 161 checks) |
 
 Continuous integration (GitHub Actions) builds and runs the test suite on:
 
@@ -217,7 +218,7 @@ library layouts. They do not replace running on real hardware.
 | Platform | Status |
 | --- | --- |
 | Termux (Android) | Primary target. Tested on an aarch64 phone; automated test coverage on Android is still manual |
-| Linux (glibc) | Covered by the CI matrix. Not yet tested on real hardware |
+| Linux (glibc) | Tested on real x86_64 hardware and covered by the CI matrix |
 | Other UNIX-like systems (BSD, macOS) | Not tested and not supported. The code depends on Linux interfaces such as `/proc/self/mountinfo` and `sys/statvfs.h` |
 
 Linux-specific code is guarded at compile time: the ACL xattr path is built only
