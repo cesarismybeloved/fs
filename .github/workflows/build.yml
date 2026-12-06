@@ -1,0 +1,94 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # ---- x86_64, native -------------------------------------------------------
+  x86_64:
+    name: x86_64 (${{ matrix.compiler }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and test
+        run: make CC=${{ matrix.compiler }} test
+
+      - name: Install into a staging directory
+        run: make CC=${{ matrix.compiler }} install PREFIX=$PWD/stage/usr
+
+      - name: Smoke-test the installed binary
+        run: |
+          ./stage/usr/bin/fs --help
+          ./stage/usr/bin/fs -u .
+          ./stage/usr/bin/fs -t . > /dev/null
+
+  # ---- x86_32: 64-bit host building 32-bit code with -m32 ----------------------
+  x86_32:
+    name: x86_32 (${{ matrix.compiler }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install 32-bit toolchain and headers
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update -q
+          sudo apt-get install -y -q gcc-multilib libc6-dev-i386 linux-libc-dev:i386 clang
+
+      - name: Build and test (32-bit)
+        run: make CC="${{ matrix.compiler }} -m32" LDFLAGS=-m32 test
+
+      - name: Confirm the binary is 32-bit
+        run: |
+          make CC="${{ matrix.compiler }} -m32" LDFLAGS=-m32 clean all
+          file build/fs | grep -q "ELF 32-bit"
+
+  # ---- ARM, emulated with QEMU inside a native ARM container ----------------
+  arm:
+    name: ${{ matrix.arch }} (emulated)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [armv7, aarch64]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and test under QEMU
+        uses: uraimo/run-on-arch-action@v2
+        with:
+          arch: ${{ matrix.arch }}
+          distro: ubuntu22.04
+          githubToken: ${{ github.token }}
+          dockerRunArgs: --volume "${{ github.workspace }}:/work"
+          shell: /bin/bash
+          install: |
+            apt-get update -q
+            apt-get install -y -q build-essential clang make
+          run: |
+            cd /work
+            make CC=gcc clean test
+            make CC=clang clean test
+
+  # ---- Sanitizers on the native host -------------------------------------------
+  sanitizers:
+    name: AddressSanitizer and UBSan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test under sanitizers
+        run: make clean && make SANITIZE=1 test
