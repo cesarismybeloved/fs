@@ -53,6 +53,9 @@ make install
 (`/data/data/com.termux/files/usr`), so the binary lands in Termux's `bin`
 directory. No root is required.
 
+> **Note:** the Termux procedure above was tested on an aarch64 Android phone.
+> See [Compatibility](#compatibility).
+
 ### Linux
 
 ```sh
@@ -193,39 +196,37 @@ Colour is controlled in one place, `src/colors.c`. It is enabled only when:
 
 ## Compatibility
 
-Testado em hardware real:
+Tested on real hardware:
 
-| Plataforma | Arquitetura | Resultado |
+| Platform | Architecture | Result |
 | --- | --- | --- |
-| Termux (Android), celular | aarch64 (ARM 64 bits) | Compilado e testes passando (36 testes, 161 verificações). `fs` executado com sucesso em `/data` (f2fs) e `/system/bin` (erofs) |
+| Termux (Android), phone | aarch64 (64-bit ARM) | Builds, and all tests pass (36 tests, 161 checks). `fs` runs correctly on `/data` (f2fs) and `/system/bin` (erofs) |
 
-Integração contínua (GitHub Actions) compila e testa em:
+Continuous integration (GitHub Actions) builds and runs the test suite on:
 
-| Arquitetura | Ambiente | Compiladores |
+| Architecture | Environment | Compilers |
 | --- | --- | --- |
-| x86_64 | Nativo (Ubuntu) | GCC, Clang |
-| x86_32 | Host de 64 bits, compilado com `-m32` | GCC, Clang |
-| armv7 (ARM 32 bits) | Emulado com QEMU (container Ubuntu 22.04) | GCC, Clang |
-| aarch64 (ARM 64 bits) | Emulado com QEMU (container Ubuntu 22.04) | GCC, Clang |
+| x86_64 | Native (Ubuntu) | GCC, Clang |
+| x86_32 | 64-bit host, built with `-m32` | GCC, Clang |
+| armv7 (32-bit ARM) | Emulated with QEMU (Ubuntu 22.04 container) | GCC, Clang |
+| aarch64 (64-bit ARM) | Emulated with QEMU (Ubuntu 22.04 container) | GCC, Clang |
 
-Os resultados emulados mostram que o código está correto para esses conjuntos de
-instruções e layouts de biblioteca C. Eles não substituem a execução em hardware
-real.
+Emulated results show that the code is correct for those instruction sets and C
+library layouts. They do not replace running on real hardware.
 
-| Plataforma | Status |
+| Platform | Status |
 | --- | --- |
-| Termux (Android) | Alvo principal. Testado em celular aarch64; a cobertura de testes automatizados no Android ainda é manual |
-| Linux (glibc) | Coberto pela matriz de CI. Ainda sem teste em hardware real |
-| Outros sistemas UNIX-like (BSD, macOS) | Não testado nem suportado. O código depende de interfaces do Linux, como `/proc/self/mountinfo` e `sys/statvfs.h` |
+| Termux (Android) | Primary target. Tested on an aarch64 phone; automated test coverage on Android is still manual |
+| Linux (glibc) | Covered by the CI matrix. Not yet tested on real hardware |
+| Other UNIX-like systems (BSD, macOS) | Not tested and not supported. The code depends on Linux interfaces such as `/proc/self/mountinfo` and `sys/statvfs.h` |
 
-As partes específicas do Linux são protegidas em tempo de compilação: o caminho
-de ACL via xattr só é compilado onde `__linux__` está definido (Linux e Android),
-e `ST_RDONLY` só é usado quando o cabeçalho o define. As informações de montagem
-vêm de `/proc/self/mountinfo` e são reportadas como indisponíveis se esse arquivo
-não puder ser lido.
+Linux-specific code is guarded at compile time: the ACL xattr path is built only
+where `__linux__` is defined (Linux and Android), and `ST_RDONLY` is used only when
+the header defines it. Mount information comes from `/proc/self/mountinfo`; if that
+file cannot be read, the mount is reported as unavailable.
 
-Arquivos maiores que 4 GB são tratados em sistemas de 32 bits, porque o build
-define `_FILE_OFFSET_BITS=64`.
+Files larger than 4 GB are supported on 32-bit systems because the build defines
+`_FILE_OFFSET_BITS=64`.
 
 ## Known limitations
 
